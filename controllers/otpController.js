@@ -1,6 +1,6 @@
 import { generateOTP } from "../services/otpService.js";
 import { sendOTPSchema } from "../validators/surveySchema.js";
-import { sendSNS } from "../services/smsService.js"
+import { sendSMS } from "../services/smsService.js"
 
 export function sendOTP(req, res) {
     const parsed = sendOTPSchema.safeParse(req.body);
@@ -18,7 +18,7 @@ export function sendOTP(req, res) {
     console.log(`LOCAL DEVELOPMENT OTP for ${phoneNumber}: ${otp}`);
 
     //send the otp to the user through SNS 
-    const response = sendSNS(phoneNumber, otp);
+    const response = sendSMS(phoneNumber, otp);
 
     console.log(response.MessageId);
 

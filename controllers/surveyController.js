@@ -1,6 +1,6 @@
 import { verifyOTP } from "../services/otpService.js";
 import { verifyAndSubmitSchema } from "../validators/surveySchema.js";
-import { saveSurveyCloud } from "../services/surveyService.js";
+import { saveSurvey } from "../services/surveyService.js";
  
 export function verifyAndSubmit(req, res) {
     const parsed = verifyAndSubmitSchema.safeParse(req.body);
@@ -24,7 +24,7 @@ export function verifyAndSubmit(req, res) {
     }
 
     //Saving the data to the cloud.
-    saveSurveyCloud(parsed.data);
+    saveSurvey(parsed.data);
 
     return res.status(200).json({
         success: true,
