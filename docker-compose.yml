@@ -1,9 +1,8 @@
 
 services:
 
-  # 1. Node.js Backend
   backend:
-    build: .
+    image: ghcr.io/sb255/brand-website-backend:1.0.0
     container_name: brand-backend
     restart: unless-stopped
 
@@ -25,19 +24,15 @@ services:
       - brand-network
 
 
-  # 2. Nginx Reverse Proxy
   nginx:
-    image: nginx:alpine
+    image: ghcr.io/sb255/brand-website-nginx:1.0.0
     container_name: brand-nginx
     restart: unless-stopped
 
     ports:
       - "80:80"
-      # Add HTTPS after configuring certificates:
+      # Enable after configuring HTTPS certificates:
       # - "443:443"
-
-    volumes:
-      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
 
     depends_on:
       - backend
@@ -46,21 +41,19 @@ services:
       - brand-network
 
 
-  # 3. PostgreSQL Database
   postgres:
-    image: postgres:17-alpine
+    image: ghcr.io/sb255/brand-website-postgres:1.0.0
     container_name: brand-postgres
     restart: unless-stopped
 
     environment:
-      POSTGRES_DB: ${DB_NAME:?Set DB_NAME in .env}
-      POSTGRES_USER: ${DB_USER:?Set DB_USER in .env}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      POSTGRES_DB: ${DB_NAME:?Set DB_NAME}
+      POSTGRES_USER: ${DB_USER:?Set DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
       POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
 
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
 
     healthcheck:
       test:
@@ -75,15 +68,14 @@ services:
       - brand-network
 
 
-  # 4. pgAdmin Database Management
   pgadmin:
-    image: dpage/pgadmin4:latest
+    image: ghcr.io/sb255/brand-website-pgadmin:1.0.0
     container_name: brand-pgadmin
     restart: unless-stopped
 
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:?Set PGADMIN_EMAIL in .env}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?Set PGADMIN_PASSWORD in .env}
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:?Set PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?Set PGADMIN_PASSWORD}
       PGADMIN_CONFIG_SERVER_MODE: "True"
 
     ports:
@@ -100,13 +92,11 @@ services:
       - brand-network
 
 
-# Persistent storage
 volumes:
   postgres_data:
   pgadmin_data:
 
 
-# Internal communication
 networks:
   brand-network:
     driver: bridge
