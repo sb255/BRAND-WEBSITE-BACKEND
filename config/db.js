@@ -1,8 +1,18 @@
+
 import "dotenv/config";
 import pg from "pg";
 import fs from "node:fs";
 
 const { Pool } = pg;
+
+// SSL is optional for the private Docker network.
+// If DB_SSL_CA is provided, certificate verification is enabled.
+const ssl = process.env.DB_SSL_CA
+    ? {
+        ca: fs.readFileSync(process.env.DB_SSL_CA, "utf8"),
+        rejectUnauthorized: true
+    }
+    : false;
 
 const pool = new Pool({
     host: process.env.DB_HOST,
@@ -11,13 +21,7 @@ const pool = new Pool({
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
 
-    ssl: {
-        ca: fs.readFileSync(
-            process.env.DB_SSL_CA,
-            "utf8"
-        ),
-        rejectUnauthorized: true
-    },
+    ssl,
 
     max: 10,
     idleTimeoutMillis: 30000,
@@ -25,7 +29,7 @@ const pool = new Pool({
 });
 
 pool.on("error", (error) => {
-    console.error("PostgreSQL pool error:", error.code);
+    console.error("PostgreSQL pool error:", error.message);
 });
 
 export default pool;

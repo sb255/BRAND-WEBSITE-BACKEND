@@ -1,8 +1,16 @@
 
 node_modules
 npm-debug.log
-.git
-.gitignore
+
 .env
 .env.*
 !.env.example
+
+.git
+.gitignore
+
+*.log
+coverage
+
+.DS_Store
+.vscode

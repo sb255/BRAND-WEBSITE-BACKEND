@@ -1,8 +1,10 @@
+
 import { generateOTP } from "../services/otpService.js";
 import { sendOTPSchema } from "../validators/surveySchema.js";
-import { sendSMS } from "../services/smsService.js"
+import { sendSMS } from "../services/smsService.js";
 
-export function sendOTP(req, res) {
+export async function sendOTP(req, res) {
+
     const parsed = sendOTPSchema.safeParse(req.body);
 
     if (!parsed.success) {
@@ -13,17 +15,25 @@ export function sendOTP(req, res) {
     }
 
     const { phoneNumber } = parsed.data;
+
     const otp = generateOTP(phoneNumber);
 
-    console.log(`LOCAL DEVELOPMENT OTP for ${phoneNumber}: ${otp}`);
+    try {
 
-    //send the otp to the user through SNS 
-    const response = sendSMS(phoneNumber, otp);
+        await sendSMS(phoneNumber, otp);
 
-    console.log(response.MessageId);
+        return res.status(200).json({
+            success: true,
+            message: "OTP sent successfully"
+        });
 
-    return res.status(200).json({
-        success: true,
-        message: "Development OTP generated. Check backend terminal."
-    });
+    } catch (error) {
+
+        console.error("SMS delivery failed:", error.message);
+
+        return res.status(502).json({
+            success: false,
+            message: "Unable to send OTP"
+        });
+    }
 }
